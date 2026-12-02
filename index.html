@@ -92,15 +92,24 @@ main{flex:1;padding:16px calc(16px + var(--sar)) calc(var(--navh) + var(--sab) +
 .last{font-size:13px;line-height:1.4;margin-top:2px;color:var(--muted);font-variant-numeric:tabular-nums}
 .hint{align-self:flex-start;border:0;background:var(--good-bg);color:var(--good);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;font-weight:700;text-align:left}
 .sets{display:flex;flex-direction:column;gap:8px}
-.set{display:grid;grid-template-columns:22px 1fr 1fr 46px;gap:8px;align-items:center}
+.set{display:grid;grid-template-columns:20px 1fr 1fr 36px 44px;gap:6px;align-items:center}
 .set .n{font-family:var(--display);font-weight:700;font-size:18px;color:var(--muted);text-align:center}
-.stepper{display:grid;grid-template-columns:32px 1fr 32px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px;background:var(--bg)}
+.stepper{display:grid;grid-template-columns:28px 1fr 28px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px;background:var(--bg)}
 .stepper button{border:0;background:transparent;font-size:20px;font-weight:600;color:var(--muted)}
 .stepper input{border:0;background:transparent;text-align:center;width:100%;min-width:0;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .unit{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:center;margin-top:-4px}
-.set-labels{display:grid;grid-template-columns:22px 1fr 1fr 46px;gap:8px}
-.check{width:46px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;font-size:20px;font-weight:700;color:transparent}
+.set-labels{display:grid;grid-template-columns:20px 1fr 1fr 36px 44px;gap:6px}
+.assist{width:36px;height:44px;border-radius:10px;border:2px dashed var(--line);background:transparent;font-size:14px;font-weight:800;color:var(--muted);padding:0}
+.assist[aria-pressed="true"]{background:var(--warn-bg);border:2px solid var(--warn);color:var(--warn)}
+.both-note{font-size:12px;color:var(--warn);font-weight:600}
+.plan-grid{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+.plan-grid b{font-size:14px}
+.plan-tag{font-size:10px;line-height:1.1;text-align:center;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.plan-tag.due{color:var(--accent);font-weight:700}
+.plan-tag.miss{color:var(--warn)}
+.plan-tag.hit{color:var(--good);font-weight:700}
+.check{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;font-size:20px;font-weight:700;color:transparent}
 .set.done .check{background:var(--good);border-color:var(--good);color:#fff}
 .set.done .stepper{border-color:var(--good)}
 .icon-btn{border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:6px 8px;min-height:40px;min-width:40px}
@@ -328,6 +337,7 @@ shoulders|Shoulder Press Machine|machine
 shoulders|Arnold Press|dumbbell
 shoulders|Lateral Raise|dumbbell
 shoulders|Cable Lateral Raise|cable
+shoulders|Lateral Raise Machine|machine
 shoulders|Front Raise|dumbbell
 shoulders|Rear Delt Fly|dumbbell
 shoulders|Reverse Pec Deck|machine
@@ -469,7 +479,7 @@ const EX_MUSCLES = {
   "T-Bar Row": "lats,traps|delt_rear,lower_back,biceps", "Machine Row": "traps,lats|delt_rear,biceps", "Straight-Arm Pulldown": "lats|triceps",
   "Deadlift": "lower_back,glutes,hamstrings|traps,quads,forearms,lats", "Rack Pull": "lower_back,traps|glutes,forearms", "Back Extension": "lower_back|glutes,hamstrings",
   "Overhead Press": "delt_front,delt_side|triceps,traps", "Dumbbell Shoulder Press": "delt_front,delt_side|triceps,traps", "Shoulder Press Machine": "delt_front,delt_side|triceps",
-  "Arnold Press": "delt_front,delt_side|triceps", "Lateral Raise": "delt_side|traps", "Cable Lateral Raise": "delt_side|", "Front Raise": "delt_front|chest_upper",
+  "Arnold Press": "delt_front,delt_side|triceps", "Lateral Raise": "delt_side|traps", "Cable Lateral Raise": "delt_side|", "Lateral Raise Machine": "delt_side|", "Front Raise": "delt_front|chest_upper",
   "Rear Delt Fly": "delt_rear|traps", "Reverse Pec Deck": "delt_rear|traps", "Face Pull": "delt_rear,traps|delt_side", "Upright Row": "delt_side,traps|biceps", "Shrug": "traps|forearms",
   "Bicep Curl": "biceps|forearms", "Barbell Curl": "biceps|forearms", "EZ-Bar Curl": "biceps|forearms", "Hammer Curl": "biceps,forearms|", "Preacher Curl": "biceps|",
   "Incline Dumbbell Curl": "biceps|", "Cable Curl": "biceps|forearms", "Concentration Curl": "biceps|",
@@ -687,7 +697,12 @@ function bwOn(date){
 }
 function effKg(name, k, date){ const f = bwShare(name); if(!f) return num(k); const w = bwOn(date); return w ? Math.round((num(k) + f * w) * 10) / 10 : num(k); }
 function effEntries(s){ return (s.entries || []).map(e => bwShare(e.name) ? Object.assign({}, e, { sets: (e.sets || []).map(x => Object.assign({}, x, { kg: effKg(e.name, x.kg, s.date) })) }) : e); }
-function setTxt(name, x){ if(!bwShare(name)) return `${kg(x.kg)}×${x.reps}`; const a = num(x.kg); return `BW${a > 0 ? "+" + kg(a) : a < 0 ? "−" + kg(-a) : ""}×${x.reps}`; }
+function setTxt(name, x){ const as = x.assist ? " (A)" : ""; if(!bwShare(name)) return `${kg(x.kg)}×${x.reps}${as}`; const a = num(x.kg); return `BW${a > 0 ? "+" + kg(a) : a < 0 ? "−" + kg(-a) : ""}×${x.reps}${as}`; }
+// sets you tick as assisted are saved, but don't count for new bests, est. 1RM or the add-weight hint
+function solo(sets){ const r = (sets || []).filter(x => !x.assist); return r.length ? r : (sets || []); }
+// machines whose stack weight is for both arms together
+const BOTH_SIDES = /^lateral raise machine$/i;
+function bothSides(name){ return BOTH_SIDES.test(String(name || "").trim()); }
 function totalVolume(list){ return list.reduce((a,s)=>a+effEntries(s).reduce((b,e)=>b+e.sets.reduce((c,x)=>c+num(x.kg)*num(x.reps),0),0),0); }
 const MILESTONES = [
   { group: "Sessions", list: [1,10,25,50,100,200], val: st => st.sessions,
@@ -713,7 +728,10 @@ function renderTracker(){
     const mark = names.map(n => (n[0] || "").toUpperCase()).join("");
     const label = `${fmtDateLong(d)}: ${ss.length ? names.join(" and ") : (d > today ? "upcoming" : "rest day")}`;
     const km = sumKm(runs.filter(r => r.date === d));
-    return `<div class="day"><span>${l}</span><div class="dot ${ss.length ? "on" : ""} ${d === today ? "today" : ""} ${d > today ? "future" : ""}" role="img" aria-label="${esc(label)}">${esc(mark)}</div><span>${parseD(d).getDate()}</span><span class="runmark" ${km ? `aria-label="Ran ${kg(Math.round(km*10)/10)} km"` : 'aria-hidden="true"'}>${km ? kg(Math.round(km*10)/10) + "k" : "&nbsp;"}</span></div>`;
+    const pk = planFor(d), pName = pk ? cfg.splits[pk].name : "Rest";
+    const pCls = !pk ? "" : ss.length ? "hit" : d < today ? "miss" : d === today ? "due" : "";
+    const planTag = cfg.plan ? `<span class="plan-tag ${pCls}" aria-label="Planned: ${esc(pName)}${pCls === "miss" ? ", missed" : ""}">${esc(pName)}</span>` : "";
+    return `<div class="day"><span>${l}</span><div class="dot ${ss.length ? "on" : ""} ${d === today ? "today" : ""} ${d > today ? "future" : ""}" role="img" aria-label="${esc(label)}">${esc(mark)}</div><span>${parseD(d).getDate()}</span>${planTag}<span class="runmark" ${km ? `aria-label="Ran ${kg(Math.round(km*10)/10)} km"` : 'aria-hidden="true"'}>${km ? kg(Math.round(km*10)/10) + "k" : "&nbsp;"}</span></div>`;
   }).join("");
   const wc = weekCounts(sessions), boxes = [], labels = [];
   for(let i = 7; i >= 0; i--){
@@ -726,6 +744,8 @@ function renderTracker(){
   if(left === 0) note = `Week done. Streak is ${st.cur} week${st.cur === 1 ? "" : "s"}.`;
   else if(st.cur > 0) note = `${left} more session${left > 1 ? "s" : ""} this week to keep your ${st.cur}-week streak.`;
   else note = `${left} more session${left > 1 ? "s" : ""} this week to start a streak.`;
+  if(cfg.plan){ const pd = [0,1,2,3,4,5,6].map(i => addDays(thisW, i)).filter(d => planFor(d)), done = pd.filter(d => byDate.has(d)).length;
+    note = `Plan: ${done} of ${pd.length} planned day${pd.length === 1 ? "" : "s"} done this week. ` + note; }
   return `<section class="card"><h2>This week</h2>
     <div class="week">${days}</div>
     <p class="muted">${note}${runs.length ? ` Running this week: ${kg(Math.round(sumKm(runs.filter(r => r.date >= thisW))*10)/10)} km.` : ""}</p>
@@ -962,7 +982,7 @@ function cRow(label, a, b, dir, fv, fd){
   return `<tr><th scope="row">${esc(label)}</th><td>${show(a)}</td><td>${show(b)}</td>${dCell(a, b, dir, fd || fv)}</tr>`;
 }
 const r1 = v => kg(Math.round(v*10)/10), int = v => Math.round(v).toLocaleString();
-function topSet(e){ let t = null; for(const x of e.sets) if(!t || num(x.kg) > num(t.kg) || (num(x.kg) === num(t.kg) && num(x.reps) > num(t.reps))) t = x; return t; }
+function topSet(e){ let t = null; for(const x of solo(e.sets)) if(!t || num(x.kg) > num(t.kg) || (num(x.kg) === num(t.kg) && num(x.reps) > num(t.reps))) t = x; return t; }
 function sessLabel(s){ return `${fmtDate(s.date)} · ${s.splitName || cfg.splits[s.split]?.name || s.split}`; }
 function runLabel(r){ return `${fmtDate(r.date)} · ${kg(r.distanceKm)} km${r.name ? " · " + r.name.slice(0, 24) : ""}`; }
 function renderCompare(){
@@ -2152,6 +2172,9 @@ function normCfg(d){
     if(sp && !sp.exercises.some(x => exGroup(x.name) === "core")) sp.exercises.push({ name: ex, sets: c.setTarget, reps: c.repTarget });
   }
   c.migAbs = true;
+  // weekly planner: 7 slots, Monday first, each a split key or "" for rest
+  c.plan = Array.isArray(d.plan) && d.plan.length === 7 ? d.plan.map(k => typeof k === "string" && c.splits[k] ? k : "") : null;
+  if(c.plan && !c.plan.some(Boolean)) c.plan = null;
   c.program = PRESETS[d.program] ? d.program : (d.splits && !d.program ? "ul" : c.program);
   c.customEx = Array.isArray(d.customEx) ? d.customEx.filter(x => x && typeof x.name === "string" && x.name.trim()).map(x => ({ name: x.name.trim().slice(0, 40), group: GROUP_NAME[x.group] && x.group !== "all" ? x.group : "other" })).slice(0, 300) : [];
   if(d.profile && typeof d.profile === "object"){
@@ -2180,11 +2203,15 @@ function suggestion(name, tSets, tReps){
   const last = lastFor(name);
   if(!last) return null;
   tSets = tSets || cfg.setTarget; tReps = tReps || cfg.repTarget;
-  const top = Math.max(...last.sets.map(x => num(x.kg)));
-  const hit = last.sets.length >= tSets && last.sets.every(x => num(x.reps) >= tReps);
+  const top = Math.max(...solo(last.sets).map(x => num(x.kg)));
+  const hit = last.sets.length >= tSets && last.sets.every(x => !x.assist && num(x.reps) >= tReps);
   return { last, top, hit, next: hit ? roundStep(top + cfg.step) : top };
 }
+const PLAN_DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function planFor(date){ if(!cfg.plan) return null; const k = cfg.plan[(parseD(date).getDay() + 6) % 7]; return k && cfg.splits[k] ? k : ""; }
 function nextSplit(){
+  const t = todayStr(), p = planFor(t);
+  if(p && !sessions.some(s => s.date === t)) return p;
   const order = cfg.order, last = sessions.find(s => order.includes(s.split));
   if(!last) return order[0];
   return order[(order.indexOf(last.split) + 1) % order.length];
@@ -2320,8 +2347,14 @@ async function handleWriteError(e){
 
 /* ---------- app version & patch notes ----------
    Every update: bump APP_VERSION and add an entry at the TOP of PATCH_NOTES (see CLAUDE.md). */
-const APP_VERSION = "1.10";
+const APP_VERSION = "1.11";
 const PATCH_NOTES = [
+  { v: "1.11", date: "2026-12-02", items: [
+    "Weekly planner: under Me > Settings, pick which split you train on each day of the week, or Rest",
+    "On a planned day the Lift tab puts that split first as Today's plan, and This week shows each day's plan as done, due or missed",
+    "New A button on every set: tick it if a spotter or machine helped you. Assisted sets still save, but don't count for new bests, est. 1RM or the add-weight hint",
+    "Assisted sets show as (A) in History",
+    "New exercise: Lateral Raise Machine. Its weight is for both arms, so the app also shows the weight per arm (42 kg = 21 kg per arm) to compare with dumbbell raises" ] },
   { v: "1.10", date: "2026-11-19", items: [
     "Bodyweight exercises now count your body weight: pull-ups, chin-ups and muscle-ups use 100% of it, dips 95%, push-ups 64%, inverted rows 60% and bench dips 50%",
     "Abs too: sit-ups and V-ups count 50% of your body weight, leg raises, knee raises, toes to bar and reverse crunches 33%, and crunches 30%. Planks, holds, twists and cable or machine moves stay as they were",
@@ -2428,11 +2461,11 @@ function renderWeekChip(){
 
 function renderLog(){
   if(!draft){
-    const nx = nextSplit(), last = sessions[0];
+    const nx = nextSplit(), last = sessions[0], tp = planFor(todayStr()), planned = !!tp && nx === tp;
     const btn = key => {
       const sp = cfg.splits[key], sets = sp.exercises.reduce((a, e) => a + e.sets, 0);
       return `<button class="split-btn ${key === nx ? "next" : ""}" data-action="start" data-split="${esc(key)}">
-        ${key === nx ? `<span class="tag">Next up</span>` : `<span class="tag" style="visibility:hidden">.</span>`}
+        ${key === nx ? `<span class="tag">${planned ? "Today's plan" : "Next up"}</span>` : `<span class="tag" style="visibility:hidden">.</span>`}
         <strong>${esc(sp.name)}</strong><span>${sp.exercises.length} exercises · ~${Math.round(sets * 2.2)} min</span></button>`;
     };
     return `${bannerHtml()}
@@ -2441,7 +2474,8 @@ function renderLog(){
       <section class="card"><h2>Start a workout</h2>
         <div class="split-pick">${cfg.order.map(btn).join("")}
           <button class="split-btn pick-own" data-action="start-custom"><span class="tag" style="visibility:hidden">.</span><strong>Pick</strong><span>Choose exercises for today</span></button></div>
-        ${tip("You can add, remove or reorder exercises before you start. Change your program under Me > Settings.")}
+        ${tp === "" && !sessions.some(s => s.date === todayStr()) ? `<p class="muted">Rest day on your weekly plan. Training anyway? Pick a day above.</p>` : ""}
+        ${tip("You can add, remove or reorder exercises before you start. Change your program or weekly plan under Me > Settings.")}
       </section>
       ${last ? `<section class="card"><div class="row between"><h3>Last session</h3><span class="chip info">${esc(last.splitName || cfg.splits[last.split]?.name || "")}</span></div>
         <p class="muted">${esc(fmtDateLong(last.date))} · ${(last.entries||[]).length} exercises · ${(last.entries||[]).reduce((a,e)=>a+e.sets.length,0)} sets</p></section>`
@@ -2452,7 +2486,9 @@ function renderLog(){
     const tg = e.target || { sets: cfg.setTarget, reps: cfg.repTarget };
     const sug = suggestion(e.name, tg.sets, tg.reps);
     const bwF = bwShare(e.name), bwW = bwF ? bwOn(draft.date) : null;
-    const lastLine = (sug ? `Last (${esc(fmtDate(sug.last.date))}): ${bwF ? esc(setTxt(e.name, { kg: sug.top, reps: sug.last.sets.map(s => s.reps).join(", ") })) : `${kg(sug.top)} kg × ${sug.last.sets.map(s => s.reps).join(", ")}`}` : "First time logging this")
+    const both = bothSides(e.name), repList = sug ? sug.last.sets.map(s => s.reps + (s.assist ? "A" : "")).join(", ") : "";
+    const lastLine = (sug ? `Last (${esc(fmtDate(sug.last.date))}): ${bwF ? esc(setTxt(e.name, { kg: sug.top, reps: repList })) : `${kg(sug.top)} kg × ${esc(repList)}`}${sug.last.sets.some(s => s.assist) ? " · A = assisted" : ""}` : "First time logging this")
+      + (both ? `<br><span class="both-note">Machine weight is for both arms${sug && sug.top > 0 ? `: ${kg(sug.top)} kg = ${kg(sug.top / 2)} kg per arm` : `. Per arm is half`}</span>` : "")
       + (bwF ? `<br>${bwW ? (bwF === 1 ? `Counts your body weight (${kg(bwW)} kg)` : `Counts ${Math.round(bwF * 100)}% of your body weight (${kg(Math.round(bwF * bwW * 10) / 10)} kg)`) : `Log your weight under Me > Body to count your body weight`}` : "");
     const hint = sug && sug.hit && num(e.sets[0]?.kg) < sug.next ? `<button class="hint" data-action="apply" data-e="${ei}" data-kg="${sug.next}">Hit ${tg.sets}×${tg.reps} last time. ${bwF ? `Add ${kg(sug.next)} kg of extra weight` : `Use ${kg(sug.next)} kg`}</button>` : "";
     const sets = e.sets.map((s, si) => `
@@ -2460,13 +2496,14 @@ function renderLog(){
         <span class="n">${si+1}</span>
         <div class="stepper"><button data-action="kg-" aria-label="Less weight">−</button><input id="kg-${ei}-${si}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(s.kg)}" data-field="kg" aria-label="Set ${si+1} ${bwF ? "added weight" : "weight"} in kg" placeholder="${bwF ? "0" : "kg"}"><button data-action="kg+" aria-label="More weight">+</button></div>
         <div class="stepper"><button data-action="r-" aria-label="Fewer reps">−</button><input id="r-${ei}-${si}" type="number" inputmode="numeric" step="1" min="0" value="${esc(s.reps)}" data-field="reps" aria-label="Set ${si+1} reps"><button data-action="r+" aria-label="More reps">+</button></div>
+        <button class="assist" data-action="assist" aria-pressed="${!!s.assist}" aria-label="Set ${si+1} was assisted">A</button>
         <button class="check" data-action="done" aria-pressed="${s.done}" aria-label="Mark set ${si+1} done">✓</button>
       </div>`).join("");
     return `<section class="card" data-card="${ei}">
       <div class="ex-head"><div><h3>${esc(e.name)}</h3><div class="last">${lastLine}</div></div>
         <button class="icon-btn more" data-action="ex-more" data-e="${ei}" aria-label="Options for ${esc(e.name)}">⋯</button></div>
       ${hint}
-      <div class="set-labels"><span></span><div class="unit">${bwF ? "added kg" : "kg"}</div><div class="unit">reps</div><span></span></div>
+      <div class="set-labels"><span></span><div class="unit">${bwF ? "added kg" : both ? "kg, both arms" : "kg"}</div><div class="unit">reps</div><div class="unit" style="font-size:9px;letter-spacing:0">assist</div><span></span></div>
       <div class="sets">${sets}</div>
     </section>`;
   }).join("");
@@ -2490,6 +2527,7 @@ function renderHistory(){
         <div><h3>${esc(fmtDateLong(s.date))}</h3><div class="stat-line"><span>${(s.entries||[]).length} exercises</span><span>${sets} sets</span><span>${Math.round(vol).toLocaleString()} kg volume</span></div></div>
         <span class="chip info">${esc(s.splitName || cfg.splits[s.split]?.name || s.split)}</span></button>
       ${open ? `<div class="detail">${(s.entries||[]).map(e => `<div class="ln"><span>${esc(e.name)}</span><span>${e.sets.map(x => setTxt(e.name, x)).join("  ")}</span></div>`).join("")}
+        ${(s.entries||[]).some(e => e.sets.some(x => x.assist)) ? `<p class="muted" style="font-size:12px">(A) = assisted set</p>` : ""}
         <div class="row" style="justify-content:flex-end"><button class="btn small danger" data-action="del-session" data-id="${esc(s.id)}">Delete session</button></div></div>` : ""}
     </section>`;
   }).join("");
@@ -2507,9 +2545,10 @@ function historyFor(name){
     const raw = (s.entries||[]).find(x => x.name.toLowerCase() === key);
     if(!raw || !raw.sets.length) continue;
     const e = effEntries({ entries: [raw], date: s.date })[0];
-    let top = e.sets[0];
-    for(const x of e.sets) if(num(x.kg) > num(top.kg) || (num(x.kg) === num(top.kg) && num(x.reps) > num(top.reps))) top = x;
-    const best = Math.max(...e.sets.map(x => e1rm(num(x.kg), num(x.reps))));
+    const real = e.sets.filter(x => !x.assist); if(!real.length) continue; // only assisted sets that day
+    let top = real[0];
+    for(const x of real) if(num(x.kg) > num(top.kg) || (num(x.kg) === num(top.kg) && num(x.reps) > num(top.reps))) top = x;
+    const best = Math.max(...real.map(x => e1rm(num(x.kg), num(x.reps))));
     const vol = e.sets.reduce((a, x) => a + num(x.kg) * num(x.reps), 0);
     out.push({ date: s.date, kg: num(top.kg), reps: num(top.reps), e1rm: best, vol, sets: raw.sets, name: raw.name });
   }
@@ -2672,6 +2711,11 @@ function renderSetup(){
       <ul class="ex-list">${splitRows}</ul>
       <button class="btn" data-action="split-new">+ New split day</button>
       ${tip("Days rotate in this order for Next up.")}</section>
+    <section class="card"><h2>Weekly planner</h2>
+      <p class="muted">Pick which split day you train on each day. On a planned day the Lift tab puts it first, and This week shows what's planned, done or missed.</p>
+      <div class="plan-grid">${PLAN_DAYS.map((d, i) => { const cur = cfg.plan ? cfg.plan[i] : "";
+        return `<b>${d.slice(0, 3)}</b><select id="plan-${i}" aria-label="${d}"><option value="" ${!cur ? "selected" : ""}>Rest</option>${cfg.order.map(k => `<option value="${esc(k)}" ${cur === k ? "selected" : ""}>${esc(cfg.splits[k].name)}</option>`).join("")}</select>`; }).join("")}</div>
+      ${cfg.plan ? `<button class="btn small" data-action="plan-clear">Clear plan</button>` : `<p class="muted">No plan yet: Next up just rotates your split days.</p>`}</section>
     <section class="card"><details class="adv"><summary>Targets and weight step</summary>
       <div class="fields">
         <label class="field" for="t-sets">Default sets<input id="t-sets" type="number" inputmode="numeric" min="1" max="10" value="${setupDraft.setTarget}"></label>
@@ -2841,6 +2885,8 @@ document.addEventListener("click", async ev => {
     else { s.reps = Math.max(0, num(s.reps) + (a === "r+" ? 1 : -1)); row.querySelector('[data-field="reps"]').value = s.reps; }
     saveDraftLocal(); return;
   }
+  if(a === "assist"){ const s = draft.entries[ei].sets[si]; s.assist = !s.assist; b.setAttribute("aria-pressed", s.assist); saveDraftLocal(); return; }
+  if(a === "plan-clear"){ const next = clone(cfg); next.plan = null; if(await saveCfg(next, "Plan cleared")) render(); return; }
   if(a === "done"){
     const s = draft.entries[ei].sets[si]; s.done = !s.done;
     row.classList.toggle("done", s.done); b.setAttribute("aria-pressed", s.done);
@@ -2905,6 +2951,7 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("change", ev => {
   if(/^t-(sets|reps|min|max|step)$/.test(ev.target.id) && view === "setup"){ saveSetup(); return; }
+  if(/^plan-\d$/.test(ev.target.id)){ savePlan(); return; }
   if(ev.target.id === "t-rest"){ try { localStorage.setItem(REST_KEY, ev.target.value); } catch(e){} toast("Saved"); return; }
   if(ev.target.id === "progSel"){ progEx = ev.target.value; progPt = null; render(); }
   if(ev.target.id === "pk-save" && pick){ pick.saveBack = ev.target.checked; }
@@ -2941,7 +2988,7 @@ async function finishWorkout(){
   if(!doneCount) return toast("Tick at least one set before saving.");
   if(!sessCol || status === "nodb" || status === "readonly") return toast("Saving isn't available here. Your workout is kept on this phone for now.");
   if(openCount && !(await ask(`${openCount} set${openCount > 1 ? "s aren't" : " isn't"} ticked and won't be saved. Save the rest?`, "Save workout"))) return;
-  const entries = draft.entries.map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(s => ({ kg: num(s.kg), reps: Math.round(num(s.reps)) })) })).filter(e => e.sets.length);
+  const entries = draft.entries.map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(s => Object.assign({ kg: num(s.kg), reps: Math.round(num(s.reps)) }, s.assist ? { assist: true } : {})) })).filter(e => e.sets.length);
   const doc = { date: draft.date, ts: Date.now(), split: draft.split, splitName: draft.splitName || cfg.splits[draft.split]?.name || draft.split, entries };
   saving = true; const btn = document.getElementById("finishBtn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
@@ -2950,8 +2997,8 @@ async function finishWorkout(){
     const after = earned([Object.assign({ id: draft.id }, doc), ...sessions.filter(s => s.id !== draft.id)]);
     const fresh = [...after.keys()].filter(k => !before.has(k)).map(k => after.get(k));
     const effNow = effEntries({ entries, date: doc.date });
-    const prs = effNow.filter(e => { const top = Math.max(...e.sets.map(x => e1rm(x.kg, x.reps))); if(!(top > 0)) return false; const key = e.name.toLowerCase(); let best = 0, seen = false;
-      for(const s of sessions){ if(s.id === draft.id) continue; for(const x of effEntries(s)) if((x.name || "").toLowerCase() === key){ seen = true; for(const y of x.sets || []) best = Math.max(best, e1rm(num(y.kg), num(y.reps))); } }
+    const prs = effNow.filter(e => { const mine = e.sets.filter(x => !x.assist); if(!mine.length) return false; const top = Math.max(...mine.map(x => e1rm(x.kg, x.reps))); if(!(top > 0)) return false; const key = e.name.toLowerCase(); let best = 0, seen = false;
+      for(const s of sessions){ if(s.id === draft.id) continue; for(const x of effEntries(s)) if((x.name || "").toLowerCase() === key){ seen = true; for(const y of x.sets || []) if(!y.assist) best = Math.max(best, e1rm(num(y.kg), num(y.reps))); } }
       return seen && top > best + 0.01; }).map(e => { const raw = entries.find(x => x.name === e.name), t = topSet(raw); return `${e.name} ${bwShare(e.name) ? setTxt(e.name, t) : kg(t.kg) + " kg × " + t.reps}`; });
     const mins = draft.startTs ? Math.round((Date.now() - draft.startTs) / 60000) : 0;
     const sum = { name: doc.splitName, sets: entries.reduce((a, e) => a + e.sets.length, 0), vol: effNow.reduce((a, e) => a + e.sets.reduce((b, x) => b + x.kg * x.reps, 0), 0), mins: mins > 0 && mins < 300 ? mins : 0, prs, fresh };
@@ -2976,6 +3023,11 @@ function showSummary(m){
   back.addEventListener("click", e => { if(e.target === back) close(); });
 }
 
+async function savePlan(){
+  const plan = PLAN_DAYS.map((d, i) => document.getElementById("plan-" + i)?.value || "");
+  const next = clone(cfg); next.plan = plan.some(Boolean) ? plan : null;
+  if(await saveCfg(next, "Plan saved")){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
 async function saveSetup(){
   readTargets();
   const next = clone(cfg);
